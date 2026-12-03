@@ -1,0 +1,19 @@
+name: Build Docker image
+
+# Se ejecuta cada vez que haces push a la rama main
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Descarga el código del repositorio
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      # 2. Construye la imagen con el Dockerfile del proyecto
+      - name: Construir la imagen Docker
+        run: docker build -t nubeazure:${{ github.sha }} .
