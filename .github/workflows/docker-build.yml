@@ -1,9 +1,15 @@
-name: Build Docker image
+name: Build, push y deploy
 
 # Se ejecuta cada vez que haces push a la rama main
 on:
   push:
     branches: [ "main" ]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: hector1stack/mi-segunda-imagen:${{ github.run_id }}
 
 jobs:
   build:
@@ -14,6 +20,46 @@ jobs:
       - name: Checkout del código
         uses: actions/checkout@v4
 
-      # 2. Construye la imagen con el Dockerfile del proyecto
+      # 2. Inicia sesión en Docker Hub
+      - name: Login en Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # 3. Construye la imagen con el Dockerfile del proyecto
       - name: Construir la imagen Docker
-        run: docker build -t nubeazure:${{ github.sha }} .
+        run: docker build -t "$IMAGE" .
+
+      # 4. Publica la imagen en Docker Hub
+      - name: Publicar la imagen
+        run: docker push "$IMAGE"
+
+  # Se ejecuta en la VM vm-alumno-33 mediante un self-hosted runner.
+  # Se omite hasta crear en GitHub la variable DEPLOY_ENABLED con valor true.
+  deploy:
+    needs: build
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: self-hosted
+    concurrency:
+      group: deploy-vm-alumno-33
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      # 1. Escribe el tag de esta ejecución en el manifiesto
+      - name: Preparar el manifiesto
+        run: |
+          sed "s/\${GITHUB_RUN_ID}/${GITHUB_RUN_ID}/" deployment.yaml > "$RUNNER_TEMP/deployment.yaml"
+          cat "$RUNNER_TEMP/deployment.yaml"
+
+      # 2. Crea o actualiza el Deployment con la imagen nueva
+      - name: Desplegar en MicroK8s
+        run: |
+          microk8s kubectl apply -f k8s/namespace.yaml
+          microk8s kubectl apply -f "$RUNNER_TEMP/deployment.yaml"
+
+      # 3. Falla si la versión nueva no arranca en 2 minutos
+      - name: Verificar el despliegue
+        run: microk8s kubectl rollout status deployment/mi-segunda-imagen -n vm-alumno-33 --timeout=120s

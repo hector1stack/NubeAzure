@@ -1,1 +1,31 @@
-app: mi-web
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mi-segunda-imagen
+  namespace: vm-alumno-33
+  labels:
+    app: mi-segunda-imagen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mi-segunda-imagen
+  template:
+    metadata:
+      labels:
+        app: mi-segunda-imagen
+    spec:
+      containers:
+        - name: mi-segunda-imagen
+          # GITHUB_RUN_ID lo define GitHub Actions (equivale a github.run_id).
+          # El workflow lo sustituye por su valor antes de aplicar el manifiesto.
+          image: hector1stack/mi-segunda-imagen:${GITHUB_RUN_ID}
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: 500m
+              memory: 1Gi
