@@ -22,6 +22,15 @@ spec:
           image: hector1stack/mi-segunda-imagen:2
           ports:
             - containerPort: 8080
+          # Si /health falla 3 veces seguidas, Kubernetes reinicia el contenedor
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
           resources:
             requests:
               cpu: 500m
