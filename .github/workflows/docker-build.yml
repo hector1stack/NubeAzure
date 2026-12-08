@@ -59,6 +59,7 @@ jobs:
         run: |
           microk8s kubectl apply -f k8s/namespace.yaml
           microk8s kubectl apply -f "$RUNNER_TEMP/deployment.yaml"
+          microk8s kubectl apply -f service.yaml
 
       # 3. Falla si la versión nueva no arranca en 2 minutos
       - name: Verificar el despliegue
