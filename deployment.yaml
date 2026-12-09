@@ -6,7 +6,6 @@ metadata:
   labels:
     app: mi-segunda-imagen
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: mi-segunda-imagen
