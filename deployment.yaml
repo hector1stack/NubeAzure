@@ -33,7 +33,7 @@ spec:
             - containerPort: 8000
           livenessProbe:
             httpGet:
-              path: /live
+              path: /health
               port: 8000
             initialDelaySeconds: 5
             periodSeconds: 10
