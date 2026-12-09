@@ -2,7 +2,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: mi-segunda-app
-  namespace: vm-alumno-34
+  namespace: vm-alumno-33
 spec:
   type: ClusterIP
   selector:
