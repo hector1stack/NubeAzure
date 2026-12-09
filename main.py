@@ -14,6 +14,6 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(cuerpo)
 
-print("Servidor escuchando en el puerto 8080...")
+print("Servidor escuchando en el puerto 8000...")
 # Atiende cada petición en su propio hilo: una conexión lenta no bloquea /health
-ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+ThreadingHTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
