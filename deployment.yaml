@@ -20,21 +20,24 @@ spec:
           # GITHUB_RUN_ID lo define GitHub Actions (equivale a github.run_id).
           # El workflow lo sustituye por su valor antes de aplicar el manifiesto.
           image: hector1stack/mi-segunda-imagen:2
+          envFrom:
+            - configMapRef:
+                name: mi-segunda-app-config
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1G"
+            limits:
+              cpu: "1000m"
+              memory: "2G"
           ports:
-            - containerPort: 8080
-          # Si /health falla 3 veces seguidas, Kubernetes reinicia el contenedor
+            - containerPort: 8000
           livenessProbe:
             httpGet:
-              path: /health
-              port: 8080
+              path: /live
+              port: 8000
             initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 2
             failureThreshold: 3
-          resources:
-            requests:
-              cpu: 500m
-              memory: 1Gi
-            limits:
-              cpu: 1000m
-              memory: 2Gi
+
